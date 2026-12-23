@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import Image from "next/image";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useInView } from "react-intersection-observer";
 import Highlight from "@/components/common/highlight";
 import {
@@ -13,6 +13,13 @@ import {
   ArrowsPointingOutIcon,
 } from "@heroicons/react/24/outline";
 
+interface Scroll {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+}
+
 interface Project {
   name: string;
   kind: string;
@@ -20,43 +27,219 @@ interface Project {
   summary: string;
   stack: string[];
   link: string;
+  /** Tall full-page capture that scrolls in the preview, like a screen recording. */
+  scroll?: Scroll;
   images: { src: string; alt: string; description: string }[];
   story: ReactNode;
 }
 
 const projects: Project[] = [
   {
-    name: "Project-06sdd",
-    kind: "personal project",
-    year: "2025",
+    name: "Gummy Fruit",
+    kind: "hobby, game dev",
+    year: "2026",
     summary:
-      "A library management system: an API for books, users and borrowing records, grown into a real app I keep improving.",
-    stack: ["Python", "Django", "REST API"],
-    link: "https://project-06sdd.vercel.app/",
+      "A squishy drop-and-merge fruit game I build for fun, playable on the web at gummy-fruit.com and on Android.",
+    stack: ["Next.js", "three.js", "TypeScript", "PostgreSQL", "Prisma", "Unity", "C#"],
+    link: "https://gummy-fruit.com/",
     images: [
       {
-        src: "/images/06sdd 2025-03-16 231058.png",
-        alt: "Project-06sdd home page",
-        description: "Home page of Project-06sdd.",
+        src: "/images/gummyfruit/desktop.webp",
+        alt: "Gummy Fruit on desktop: fruits stacked in the cup, the fruit chain and the score",
+        description: "The web version on desktop, mid-game.",
       },
       {
-        src: "/images/06sdd 2025-03-16 231642.png",
-        alt: "Project-06sdd book collections page",
-        description: "Book collections page of Project-06sdd.",
+        src: "/images/gummyfruit/store-drop-merge.webp",
+        alt: "Gummy Fruit store screenshot: drop, merge, grow the king",
+        description: "Drop, merge and grow King Wally, the giant watermelon.",
+      },
+      {
+        src: "/images/gummyfruit/store-king-pop.webp",
+        alt: "Gummy Fruit store screenshot: two kings merging into a King Pop",
+        description: "Two King Wallys make a King Pop, worth +2,000 points.",
+      },
+      {
+        src: "/images/gummyfruit/store-leaderboard.webp",
+        alt: "Gummy Fruit store screenshot: a leaderboard you can trust",
+        description: "A leaderboard you can trust: every ranked score is replayed on the server.",
+      },
+      {
+        src: "/images/gummyfruit/store-fruit-chain.webp",
+        alt: "Gummy Fruit store screenshot: the fruit chain from Bloo to King Wally",
+        description: "The fruit chain, from Bloo the blueberry to King Wally.",
       },
     ],
     story: (
       <>
-        i started building a library management system as a personal project
-        while learning backend development with python and django. at first, my
-        focus was just on creating an api to manage books, users, and borrowing
-        records. but after finishing the api, i wanted to take it further and
-        see it in action with a real use case.
+        Gummy Fruit is a drop-and-merge puzzle game: drop gummy fruits into a
+        cup, merge matching ones, and grow all the way up to King Wally, the
+        giant watermelon. It&apos;s free, with no ads and no in-app purchases.
         <br />
-        <br />i built it with that in mind, and i want this to be a project that
-        i keep improving over time. there&apos;s always something to refine,
-        add, or optimize, and i see it as a way to continuously learn and apply
-        new things as i go.
+        <br />
+        The web version runs on Next.js and three.js, with custom soft-body
+        physics that make every fruit wobble and squish. The browser never
+        sends a score: the server replays every drop through the same physics,
+        so the global leaderboard stays fair. The Android app is a Unity
+        rebuild whose physics is a line-by-line C# port of the web version, so
+        a game scores the same on both.{" "}
+        <a
+          href="https://play.google.com/store/apps/details?id=com.jaffarjjati.gummyfruit"
+          target="_blank"
+          rel="noreferrer"
+          className="underline underline-offset-4 hover:bg-accent hover:text-black"
+        >
+          Get it on Google Play ↗
+        </a>
+      </>
+    ),
+  },
+  {
+    name: "B+ Fitness",
+    kind: "work, fullstack",
+    year: "2025",
+    summary:
+      "An AI trainer that writes your daily workout menu, for people who want a steady exercise habit instead of a perfect score.",
+    stack: ["Next.js", "TypeScript", "PostgreSQL", "Prisma", "Tailwind", "Stripe"],
+    link: "https://bplus-fitness.id/",
+    scroll: {
+      src: "/images/bplus/landing-800.webp",
+      width: 800,
+      height: 2542,
+      alt: "B+ Fitness landing page, scrolling from the hero to the pricing plans",
+    },
+    images: [
+      {
+        src: "/images/bplus/dashboard-workout.webp",
+        alt: "B+ Fitness dashboard with today's workout menu, set tracking and rest timer",
+        description: "Daily workout menu: set tracking, rest timer and the AI coach's message.",
+      },
+      {
+        src: "/images/bplus/dashboard-menu.webp",
+        alt: "B+ Fitness form for building today's workout menu",
+        description: "Building today's menu: condition, focus area, location, duration and intensity.",
+      },
+    ],
+    story: (
+      <>
+        B+ Fitness helps people build an exercise habit. Instead of chasing a
+        perfect score and then quitting, the idea is to stay consistent at a
+        &quot;B+&quot; level. An AI trainer writes a daily workout menu from how
+        you feel, the body part you want to focus on, where you train, and how
+        long and hard you want to go, then gives feedback and keeps your streak
+        going.
+        <br />
+        <br />
+        I work on it as a fullstack developer, building the Next.js web app on
+        top of PostgreSQL and Prisma: the daily menu and workout tracking,
+        roadmap targets, weekly reviews, and Pro subscriptions with Stripe.
+      </>
+    ),
+  },
+  {
+    name: "Seven Clean Seas",
+    kind: "work, webflow developer",
+    year: "2025",
+    summary:
+      "An ocean-impact organisation recovering plastic in the world's most polluted hotspots. I implemented the site's UI in Webflow.",
+    stack: ["Webflow", "HTML", "CSS", "Responsive design"],
+    link: "https://www.sevencleanseas.com/",
+    scroll: {
+      src: "/images/sevencleanseas/landing-800.webp",
+      width: 800,
+      height: 5794,
+      alt: "Seven Clean Seas home page, scrolling from the impact counters to the social impact section",
+    },
+    images: [
+      {
+        src: "/images/sevencleanseas/hero.webp",
+        alt: "Seven Clean Seas hero with live counters for ocean plastic recovered and lives improved",
+        description: "Hero with live impact counters and partner logos.",
+      },
+      {
+        src: "/images/sevencleanseas/what-we-do.webp",
+        alt: "Seven Clean Seas grid of six recovery programmes",
+        description: "What we do: six recovery programmes as image cards.",
+      },
+      {
+        src: "/images/sevencleanseas/social-impact.webp",
+        alt: "Seven Clean Seas social impact section with the crew photo",
+        description: "Social impact: fair, full-time employment for every crew member.",
+      },
+      {
+        src: "/images/sevencleanseas/periscope.webp",
+        alt: "Seven Clean Seas Periscope transparency platform shown on a laptop",
+        description: "Periscope, the transparency platform, with a call to book a demo.",
+      },
+    ],
+    story: (
+      <>
+        Seven Clean Seas is an ocean-impact organisation on a mission to become
+        the largest preventer of ocean plastic pollution, building recovery
+        projects in some of the world&apos;s most polluted hotspots, with crews
+        who are directly employed and fairly paid.
+        <br />
+        <br />
+        My part was UI implementation as a Webflow developer: turning the
+        designs into the live, responsive Webflow site, from the impact counters
+        and programme cards to the social impact and Periscope sections, across
+        desktop, tablet and mobile.
+      </>
+    ),
+  },
+  {
+    name: "MACS",
+    kind: "work, webflow developer",
+    year: "2025",
+    summary:
+      "The Maritime Association for Clean Seas unites the shipping industry against ocean plastic. I implemented the site's UI in Webflow.",
+    stack: ["Webflow", "HTML", "CSS", "Responsive design"],
+    link: "https://www.macs.earth/",
+    scroll: {
+      src: "/images/macs/landing-800.webp",
+      width: 800,
+      height: 6198,
+      alt: "MACS home page, scrolling from the hero to the footer",
+    },
+    images: [
+      {
+        src: "/images/macs/hero.webp",
+        alt: "MACS hero: Protecting the waters you work on, over an aerial shot of a container ship",
+        description: "Hero: “Protecting the waters you work on”.",
+      },
+      {
+        src: "/images/macs/maritime-concern.webp",
+        alt: "MACS section explaining why ocean plastic is a maritime concern, with three facts",
+        description: "Why ocean plastic is a maritime concern, in three facts.",
+      },
+      {
+        src: "/images/macs/objectives.webp",
+        alt: "MACS objectives and four focus areas as cards",
+        description: "Two objectives and four focus areas, from research to advocacy.",
+      },
+      {
+        src: "/images/macs/opportunity.webp",
+        alt: "MACS opportunity section with vessel, crew and tonnage counters",
+        description: "The opportunity: vessels, crew and tonnes of plastic committed.",
+      },
+      {
+        src: "/images/macs/community.webp",
+        alt: "MACS community feed of LinkedIn posts",
+        description: "Latest from the MACS community, pulled from LinkedIn.",
+      },
+    ],
+    story: (
+      <>
+        The Maritime Association for Clean Seas (MACS) unites the maritime
+        industry behind the IMO&apos;s action plan on marine plastic litter,
+        helping companies reduce plastic use, improve waste practices and
+        prevent ocean plastic pollution across the value chain, with funds going
+        into Seven Clean Seas recovery programmes.
+        <br />
+        <br />
+        As with Seven Clean Seas, my part was UI implementation as a Webflow
+        developer: turning the designs into the live, responsive Webflow site,
+        from the hero and impact counters to the objectives, membership and
+        community sections.
       </>
     ),
   },
@@ -123,6 +306,56 @@ const slide = {
   enter: (d: number) => ({ x: d * 80, opacity: 0 }),
   center: { x: 0, opacity: 1 },
   exit: (d: number) => ({ x: d * -80, opacity: 0 }),
+};
+
+const HOLD_MS = 3000;
+
+// Scrolls a full-page capture like a person reading it: hold a screen, glide
+// one screen down, repeat, then cut back to the top. A continuous pan never
+// rests, which is what made it dizzying. Pauses on hover; still for
+// reduced-motion users.
+//
+// Moved with transform (GPU-composited) rather than object-position, which
+// repainted the whole tall image every frame of a glide. The file is already
+// sized for the preview, so it's served as-is instead of re-encoded.
+const SiteScroll = ({ src, alt, width, height }: Scroll) => {
+  const reduceMotion = useReducedMotion();
+  const [stops, setStops] = useState(1);
+  const [travel, setTravel] = useState(0); // % of the image height that can scroll
+  const [stop, setStop] = useState(0);
+  const [hovered, setHovered] = useState(false);
+
+  useEffect(() => {
+    if (reduceMotion || hovered || stops < 2) return;
+    const t = setTimeout(() => setStop((s) => (s + 1) % stops), HOLD_MS);
+    return () => clearTimeout(t);
+  }, [stop, stops, hovered, reduceMotion]);
+
+  return (
+    <Image
+      src={src}
+      alt={alt}
+      width={width}
+      height={height}
+      unoptimized
+      // ponytail: stops are measured once on load; a resize keeps the old count.
+      onLoad={(e) => {
+        const img = e.currentTarget;
+        const boxH = img.parentElement!.clientHeight;
+        const imgH = img.clientHeight;
+        setStops(Math.max(1, Math.ceil(imgH / boxH)));
+        setTravel(Math.max(0, ((imgH - boxH) / imgH) * 100));
+      }}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      className="h-auto w-full will-change-transform"
+      style={{
+        transform: `translateY(-${stops > 1 ? (travel * stop) / (stops - 1) : 0}%)`,
+        // Glide down; jump (no transition) when wrapping back to the top.
+        transition: stop === 0 ? "none" : "transform 1.1s cubic-bezier(0.65, 0, 0.35, 1)",
+      }}
+    />
+  );
 };
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -222,13 +455,19 @@ const LatestWork = () => {
           transition={{ type: "spring", stiffness: 90, damping: 16 }}
         >
           <div className="relative aspect-[16/10] border-b-2 border-ink bg-[#ededea] lg:aspect-auto lg:min-h-[520px] lg:flex-1 lg:border-r-2 lg:border-b-0 dark:bg-[#1c1c1d]">
-            <Image
-              src={p.images[0].src}
-              alt={p.images[0].alt}
-              fill
-              sizes="(min-width: 1024px) 880px, 100vw"
-              className="object-contain p-4 md:p-8"
-            />
+            {p.scroll ? (
+              <div className="absolute inset-4 overflow-hidden border border-ink md:inset-8">
+                <SiteScroll key={p.scroll.src} {...p.scroll} />
+              </div>
+            ) : (
+              <Image
+                src={p.images[0].src}
+                alt={p.images[0].alt}
+                fill
+                sizes="(min-width: 1024px) 880px, 100vw"
+                className="object-contain p-4 md:p-8"
+              />
+            )}
           </div>
 
           <div className="flex flex-col justify-between gap-10 p-8 lg:w-[420px] lg:p-10">
